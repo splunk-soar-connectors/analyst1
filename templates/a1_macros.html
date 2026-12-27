@@ -1,31 +1,31 @@
-{#-
- Copyright (c) 2026 Analyst1
-
- Licensed under the Apache License, Version 2.0 (the "License");
- you may not use this file except in compliance with the License.
- You may obtain a copy of the License at
-
-     http://www.apache.org/licenses/LICENSE-2.0
-
- Unless required by applicable law or agreed to in writing, software
- distributed under the License is distributed on an "AS IS" BASIS,
- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- See the License for the specific language governing permissions and
- limitations under the License.
-
- Shared macros and styles for all Analyst1 action views.
-
- Contract: view templates must render NOTHING before the widget root div
- (the SOAR widgets pane injects the response via $(data)[0] and requires
- the widget div to be the first parsed node), so license headers in
- templates stay Jinja comments and this file is imported, never included
- bare.
-
- Theme rules: the widget inherits the platform's light or dark theme, so
- all neutral colors derive from currentColor / rgba grays, and accent
- colors are used as text+border only (no solid fills) so they read on
- both backgrounds.
--#}
+{# -#}
+{#  Licensed under the Apache License, Version 2.0 (the "License"); -#}
+{#  you may not use this file except in compliance with the License. -#}
+{#  You may obtain a copy of the License at -#}
+{# -#}
+{#      http://www.apache.org/licenses/LICENSE-2.0 -#}
+{# -#}
+{#  Unless required by applicable law or agreed to in writing, software -#}
+{#  distributed under the License is distributed on an "AS IS" BASIS, -#}
+{#  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. -#}
+{#  See the License for the specific language governing permissions and -#}
+{#  limitations under the License. -#}
+{# -#}
+{#  Shared macros and styles for all Analyst1 action views. -#}
+{# -#}
+{#  Contract: view templates must render NOTHING before the widget root div -#}
+{#  (the SOAR widgets pane injects the response via $(data)[0] and requires -#}
+{#  the widget div to be the first parsed node), so license headers in -#}
+{#  templates stay non-rendering Jinja and this file is imported, never included -#}
+{#  bare. -#}
+{# -#}
+{#  Theme rules: the widget inherits the platform's light or dark theme, so -#}
+{#  all neutral colors derive from currentColor / rgba grays, and accent -#}
+{#  colors are used as text+border only (no solid fills) so they read on -#}
+{#  both backgrounds. -#}
+{% if false %}
+  Copyright (c) 2026 Analyst1
+{% endif %}
 {%- macro styles() -%}
   <style>
     .a1 {
@@ -145,7 +145,7 @@
 {%- endmacro -%}
 {#- A pill badge; kinds: good / warn / bad / neutral. Skips empty text. -#}
 {%- macro badge(text, kind='neutral') -%}
-{%- if text is not none and text != '' -%}
+{%- if text is not none and text != "" -%}
 <span class="a1-badge a1-badge-{{ kind }}">{{ text }}</span>
 {%- endif -%}
 {%- endmacro -%}
@@ -159,7 +159,7 @@
 {%- endmacro -%}
 {#- A value, or a muted em dash when empty. -#}
 {%- macro dash(value) -%}
-{%- if value is none or value == '' or value == [] -%}
+{%- if value is none or value == "" or value == [] -%}
 <span class="a1-muted">&mdash;</span>
 {%- else -%}
 {{ value }}

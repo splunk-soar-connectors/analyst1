@@ -90,6 +90,7 @@ line-ending = "auto"
 profile = "django"
 extension = "html"
 indent = 2
+no_entity_formatting = true
 
 # Auto-fixable rules only
 include = "H008,H009,H010,H014,H024,H026,H033,T028,T034"

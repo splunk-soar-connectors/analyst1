@@ -1,13 +1,13 @@
-{#-
- Copyright (c) 2026 Analyst1
- Licensed under the Apache License, Version 2.0 (see LICENSE).
-
- NOTE: header must stay a Jinja comment — nothing may render before the
- widget root div (SOAR widgets-pane injection contract).
--#}
+{#  Licensed under the Apache License, Version 2.0 (see LICENSE). -#}
+{# -#}
+{#  NOTE: notice must stay non-rendering Jinja — nothing may render before the -#}
+{#  widget root div (SOAR widgets-pane injection contract). -#}
 {% extends "widgets/widget_template.html" %}
 {% import "a1_macros.html" as a1 %}
 {% block widget_content %}
+  {%- if false %}
+    Copyright (c) 2026 Analyst1
+  {% endif %}
   {{ a1.styles() }}
   <div class="a1">
     {% if uuids %}

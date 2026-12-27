@@ -1,37 +1,27 @@
-{#-
- Copyright (c) 2026 Analyst1
-
- Licensed under the Apache License, Version 2.0 (the "License");
- you may not use this file except in compliance with the License.
- You may obtain a copy of the License at
-
-     http://www.apache.org/licenses/LICENSE-2.0
-
- Unless required by applicable law or agreed to in writing, software
- distributed under the License is distributed on an "AS IS" BASIS,
- WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- See the License for the specific language governing permissions and
- limitations under the License.
-
- NOTE: this header must stay a Jinja comment, never an HTML comment:
- the SOAR widgets pane injects the rendered response via $(data)[0]
- and requires the widget div to be the first parsed node of the
- response. Nothing may render before it.
--#}
+{# -#}
+{#  Licensed under the Apache License, Version 2.0 (the "License"); -#}
+{#  you may not use this file except in compliance with the License. -#}
+{#  You may obtain a copy of the License at -#}
+{# -#}
+{#      http://www.apache.org/licenses/LICENSE-2.0 -#}
+{# -#}
+{#  Unless required by applicable law or agreed to in writing, software -#}
+{#  distributed under the License is distributed on an "AS IS" BASIS, -#}
+{#  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. -#}
+{#  See the License for the specific language governing permissions and -#}
+{#  limitations under the License. -#}
+{# -#}
+{#  NOTE: this notice must stay non-rendering Jinja, never an HTML comment: -#}
+{#  the SOAR widgets pane injects the rendered response via $(data)[0] -#}
+{#  and requires the widget div to be the first parsed node of the -#}
+{#  response. Nothing may render before it. -#}
 {% extends "widgets/widget_template.html" %}
 {% import "a1_macros.html" as a1 %}
 {% block widget_content %}
-  {% set type_labels = {
-    "domain": "Domain",
-    "email": "Email",
-    "file": "File",
-    "httpRequest": "HTTP Request",
-    "ip": "IP",
-    "ipv6": "IPv6",
-    "mutex": "Mutex",
-    "string": "String",
-    "url": "URL"
-  } %}
+  {%- if false %}
+    Copyright (c) 2026 Analyst1
+  {% endif %}
+  {% set type_labels = dict(domain="Domain", email="Email", file="File", httpRequest="HTTP Request", ip="IP", ipv6="IPv6", mutex="Mutex", string="String", url="URL") %}
   {{ a1.styles() }}
   <div class="a1">
     {% for result in results %}
@@ -68,25 +58,25 @@
               <th>{{ type_label }}</th>
               <td class="pre-line">{{ record.value.name }}</td>
             </tr>
-            {% if record.type in ['domain', 'ip', 'ipv6', 'url'] %}
+            {% if record.type in ["domain", "ip", "ipv6", "url"] %}
               <tr>
                 <th>Ports</th>
                 <td>{{ a1.dash(a1.names(record.ports|sort(attribute='value') , attr='value')) }}</td>
               </tr>
             {% endif %}
-            {% if record.type in ['domain', 'url'] %}
+            {% if record.type in ["domain", "url"] %}
               <tr>
                 <th>IP Resolution</th>
                 <td>{{ a1.dash(record.ipResolution.name) }}</td>
               </tr>
             {% endif %}
-            {% if record.type in ['url', 'httpRequest'] %}
+            {% if record.type in ["url", "httpRequest"] %}
               <tr>
                 <th>Request Method(s)</th>
                 <td>{{ a1.dash(a1.names(record.requestMethods)) }}</td>
               </tr>
             {% endif %}
-            {% if record.type == 'email' %}
+            {% if record.type == "email" %}
               <tr>
                 <th>Originating IP(s)</th>
                 <td>{{ a1.dash(a1.names(record.originatingIps|sort(attribute='name') )) }}</td>
@@ -96,7 +86,7 @@
                 <td>{{ a1.dash(a1.names(record.subjects|sort(attribute='name') )) }}</td>
               </tr>
             {% endif %}
-            {% if record.type == 'file' %}
+            {% if record.type == "file" %}
               <tr>
                 <th>File Hash Value(s)</th>
                 <td>
