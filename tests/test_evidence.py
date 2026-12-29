@@ -17,7 +17,6 @@ import pytest
 
 from tests.conftest import FAILED_INGEST_UUID, MISSING_STATUS_UUID, oauth_asset
 
-
 UPLOAD_PARAMS = {
     "evidence_file_classification": "unclass",
     "tlp": "amber",

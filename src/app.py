@@ -35,7 +35,6 @@ from soar_sdk.logging import getLogger
 from soar_sdk.meta.app import AppContributor
 from soar_sdk.params import Param, Params
 
-
 logger = getLogger()
 
 # =============================================================================

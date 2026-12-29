@@ -34,7 +34,6 @@ from soar_sdk.shims.phantom_common.encryption.encryption_manager_factory import 
     platform_encryption_backend,
 )
 
-
 TESTS_DIR = Path(__file__).resolve().parent
 FIXTURES_DIR = TESTS_DIR / "fixtures"
 REPO_ROOT = TESTS_DIR.parent
@@ -42,7 +41,6 @@ REPO_ROOT = TESTS_DIR.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 import app as analyst1_app  # the SDK app under test (src/app.py)
-
 
 # ---------------------------------------------------------------------------
 # Synthetic asset configuration (never real credentials or hostnames)

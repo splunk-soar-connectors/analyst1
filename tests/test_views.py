@@ -23,7 +23,6 @@ from soar_sdk.action_results import ActionResult
 import app as analyst1_app
 from tests.conftest import load_fixture
 
-
 view_context_fn = analyst1_app.display_indicators_view.__wrapped__
 
 

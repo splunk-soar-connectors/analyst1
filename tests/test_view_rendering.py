@@ -35,7 +35,6 @@ from soar_sdk.views.template_renderer import get_template_renderer
 import app as analyst1_app
 from tests.conftest import FIXTURES_DIR, REPO_ROOT, load_fixture
 
-
 TEMPLATES_DIR = str(REPO_ROOT / "templates")
 
 _LEADING_COMMENTS = re.compile(r"\A(\s*<!--.*?-->)*\s*", re.S)

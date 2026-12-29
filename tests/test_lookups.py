@@ -20,7 +20,6 @@ import pytest
 
 from tests.conftest import BASE_URL, SYNTH_EMAIL, SYNTH_SHA256, oauth_asset
 
-
 # (identifier, params, expected `type` query param) -- includes both lookup_ip branches.
 FOUND_CASES = [
     ("lookup_domain", {"domain": "test.com"}, "domain"),
