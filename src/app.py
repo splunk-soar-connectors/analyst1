@@ -360,7 +360,9 @@ class Analyst1Client:
 
         for enrichment_result in response.get("enrichmentResults") or []:
             enrichment_type = enrichment_result.get("type", "")
-            enrichment_result["name"] = ENRICHMENT_RESULTS_NAME_MAP.get(enrichment_type, enrichment_type)
+            enrichment_result["name"] = ENRICHMENT_RESULTS_NAME_MAP.get(
+                enrichment_type, enrichment_type
+            )
 
     def indicator_match(self, value: str, indicator_type: str) -> dict[str, Any] | None:
         """Look up an indicator in Analyst1."""
@@ -449,7 +451,8 @@ class Analyst1Client:
             return ""
         if response.status_code >= 400:
             raise Analyst1APIError(
-                f"API error. Status: {response.status_code}, Response: {_readable_error_body(response)}", status=response.status_code
+                f"API error. Status: {response.status_code}, Response: {_readable_error_body(response)}",
+                status=response.status_code,
             )
         return response.text
 
@@ -481,7 +484,9 @@ class Analyst1Client:
             return results if isinstance(results, list) else []
         return resp if isinstance(resp, list) else []
 
-    def get_evidence_upload_status(self, uuid: str, retry_on_auth_error: bool = True) -> tuple[int, dict[str, Any]]:
+    def get_evidence_upload_status(
+        self, uuid: str, retry_on_auth_error: bool = True
+    ) -> tuple[int, dict[str, Any]]:
         """Fetch an evidence upload's status; returns (status_code, body).
 
         check_evidence_status needs the HTTP status to distinguish a 204 (per
@@ -495,7 +500,9 @@ class Analyst1Client:
         raise. The uuid is user-supplied text, so it is URL-encoded before
         interpolation into the path.
         """
-        url = f"{self.base_url}/api/{self._api_version}/evidence/uploadStatus/{quote(uuid, safe='')}"
+        url = (
+            f"{self.base_url}/api/{self._api_version}/evidence/uploadStatus/{quote(uuid, safe='')}"
+        )
         auth_kwargs = self._get_auth()
         kwargs: dict[str, Any] = {}
         if "headers" in auth_kwargs:
@@ -604,7 +611,10 @@ def _links_to_list(value: Any) -> Any:
     through to normal validation (lenient posture; never raise here).
     """
     if isinstance(value, dict):
-        return [{"rel": rel, "href": item.get("href") if isinstance(item, dict) else None} for rel, item in value.items()]
+        return [
+            {"rel": rel, "href": item.get("href") if isinstance(item, dict) else None}
+            for rel, item in value.items()
+        ]
     return value
 
 
@@ -1285,7 +1295,9 @@ def display_indicators_view(outputs: list[IndicatorOutput]) -> dict:
     view_handler=display_indicators_view,
     summary_type=LookupSummaryDatapaths,
 )
-def lookup_domain(params: LookupDomainParams, soar: SOARClient, asset: Asset) -> list[DomainIndicatorOutput]:
+def lookup_domain(
+    params: LookupDomainParams, soar: SOARClient, asset: Asset
+) -> list[DomainIndicatorOutput]:
     """Look up a domain in Analyst1."""
     logger.info(f"Looking up domain: {params.domain}")
     return _do_indicator_lookup(soar, asset, params.domain, "domain", DomainIndicatorOutput)
@@ -1298,7 +1310,9 @@ def lookup_domain(params: LookupDomainParams, soar: SOARClient, asset: Asset) ->
     view_handler=display_indicators_view,
     summary_type=LookupSummaryDatapaths,
 )
-def lookup_email(params: LookupEmailParams, soar: SOARClient, asset: Asset) -> list[EmailIndicatorOutput]:
+def lookup_email(
+    params: LookupEmailParams, soar: SOARClient, asset: Asset
+) -> list[EmailIndicatorOutput]:
     """Look up an email in Analyst1."""
     logger.info(f"Looking up email: {params.email}")
     return _do_indicator_lookup(soar, asset, params.email, "email", EmailIndicatorOutput)
@@ -1311,7 +1325,9 @@ def lookup_email(params: LookupEmailParams, soar: SOARClient, asset: Asset) -> l
     view_handler=display_indicators_view,
     summary_type=LookupSummaryDatapaths,
 )
-def lookup_hash(params: LookupHashParams, soar: SOARClient, asset: Asset) -> list[HashIndicatorOutput]:
+def lookup_hash(
+    params: LookupHashParams, soar: SOARClient, asset: Asset
+) -> list[HashIndicatorOutput]:
     """Look up a file hash in Analyst1."""
     logger.info(f"Looking up hash: {params.hash}")
     return _do_indicator_lookup(soar, asset, params.hash, "file", HashIndicatorOutput)
@@ -1324,7 +1340,9 @@ def lookup_hash(params: LookupHashParams, soar: SOARClient, asset: Asset) -> lis
     view_handler=display_indicators_view,
     summary_type=LookupSummaryDatapaths,
 )
-def lookup_string(params: LookupStringParams, soar: SOARClient, asset: Asset) -> list[StringIndicatorOutput]:
+def lookup_string(
+    params: LookupStringParams, soar: SOARClient, asset: Asset
+) -> list[StringIndicatorOutput]:
     """Look up a string in Analyst1."""
     logger.info(f"Looking up string: {params.string}")
     return _do_indicator_lookup(soar, asset, params.string, "string", StringIndicatorOutput)
@@ -1387,7 +1405,9 @@ def lookup_url(params: LookupUrlParams, soar: SOARClient, asset: Asset) -> list[
     view_handler=display_indicators_view,
     summary_type=LookupSummaryDatapaths,
 )
-def lookup_mutex(params: LookupMutexParams, soar: SOARClient, asset: Asset) -> list[IndicatorOutput]:
+def lookup_mutex(
+    params: LookupMutexParams, soar: SOARClient, asset: Asset
+) -> list[IndicatorOutput]:
     """Look up a mutex in Analyst1."""
     logger.info(f"Looking up mutex: {params.mutex}")
     return _do_indicator_lookup(soar, asset, params.mutex, "mutex", IndicatorOutput)
@@ -1400,7 +1420,9 @@ def lookup_mutex(params: LookupMutexParams, soar: SOARClient, asset: Asset) -> l
     view_handler=display_indicators_view,
     summary_type=LookupSummaryDatapaths,
 )
-def lookup_http_request(params: LookupHttpRequestParams, soar: SOARClient, asset: Asset) -> list[IndicatorOutput]:
+def lookup_http_request(
+    params: LookupHttpRequestParams, soar: SOARClient, asset: Asset
+) -> list[IndicatorOutput]:
     """Look up an HTTP request in Analyst1."""
     logger.info(f"Looking up HTTP request: {params.http_request}")
     return _do_indicator_lookup(soar, asset, params.http_request, "httpRequest", IndicatorOutput)
@@ -1476,7 +1498,9 @@ def display_batch_results_view(outputs: list[BatchCheckResultOutput]) -> dict:
                 "searched": output.searchedValue or "",
                 "matched": output.matchedValue or "",
                 "id": output.id,
-                "url": f"{output.base_url}/indicators/{output.id}" if output.base_url and output.id else "",
+                "url": f"{output.base_url}/indicators/{output.id}"
+                if output.base_url and output.id
+                else "",
                 "type": _enum_title(output.type),
                 "risk": _enum_title(output.indicatorRiskScore),
                 "benign": output.benign,
@@ -1498,7 +1522,9 @@ def display_batch_results_view(outputs: list[BatchCheckResultOutput]) -> dict:
     view_handler=display_batch_results_view,
     summary_type=BatchCheckSummary,
 )
-def batch_check(params: BatchCheckParams, soar: SOARClient, asset: Asset) -> list[BatchCheckResultOutput]:
+def batch_check(
+    params: BatchCheckParams, soar: SOARClient, asset: Asset
+) -> list[BatchCheckResultOutput]:
     """Batch check indicator values in Analyst1."""
     logger.info("Running batch check")
 
@@ -1509,7 +1535,9 @@ def batch_check(params: BatchCheckParams, soar: SOARClient, asset: Asset) -> lis
 
     values_csv = ",".join(values)
     if len(values_csv) > BATCH_CHECK_MAX_VALUES_LENGTH:
-        raise ActionFailure("Too many/long values for batch check (URL length limit); split the input")
+        raise ActionFailure(
+            "Too many/long values for batch check (URL length limit); split the input"
+        )
 
     client = Analyst1Client(asset, asset.auth_state)
     try:
@@ -1548,7 +1576,9 @@ class GetIndicatorByIdParams(Params):
     view_handler=display_indicators_view,
     summary_type=LookupSummaryDatapaths,
 )
-def get_indicator_by_id(params: GetIndicatorByIdParams, soar: SOARClient, asset: Asset) -> list[IndicatorOutput]:
+def get_indicator_by_id(
+    params: GetIndicatorByIdParams, soar: SOARClient, asset: Asset
+) -> list[IndicatorOutput]:
     """Get an indicator by its Analyst1 ID."""
     logger.info(f"Getting indicator by id: {params.indicator_id}")
     client = Analyst1Client(asset, asset.auth_state)
@@ -1683,7 +1713,9 @@ def display_actor_view(outputs: list[ActorResourceOutput]) -> dict:
     view_handler=display_actor_view,
     summary_type=ByIdSummary,
 )
-def get_actor_by_id(params: GetActorByIdParams, soar: SOARClient, asset: Asset) -> list[ActorResourceOutput]:
+def get_actor_by_id(
+    params: GetActorByIdParams, soar: SOARClient, asset: Asset
+) -> list[ActorResourceOutput]:
     """Get an actor by its Analyst1 ID."""
     logger.info(f"Getting actor by id: {params.actor_id}")
     client = Analyst1Client(asset, asset.auth_state)
@@ -1743,7 +1775,9 @@ def display_malware_view(outputs: list[MalwareResourceOutput]) -> dict:
                 "akas": sorted({name for name in _classified_names(output.akas)}),
                 "category": _classified_name(output.category),
                 "stage": _classified_name(output.stage),
-                "stix_objects": [f"{s.type or 'object'}: {s.id}" for s in output.stixObjects or [] if s.id],
+                "stix_objects": [
+                    f"{s.type or 'object'}: {s.id}" for s in output.stixObjects or [] if s.id
+                ],
                 "description": _classified_name(output.description),
             }
         )
@@ -1761,7 +1795,9 @@ def display_malware_view(outputs: list[MalwareResourceOutput]) -> dict:
     view_handler=display_malware_view,
     summary_type=ByIdSummary,
 )
-def get_malware_by_id(params: GetMalwareByIdParams, soar: SOARClient, asset: Asset) -> list[MalwareResourceOutput]:
+def get_malware_by_id(
+    params: GetMalwareByIdParams, soar: SOARClient, asset: Asset
+) -> list[MalwareResourceOutput]:
     """Get a malware family by its Analyst1 ID."""
     logger.info(f"Getting malware by id: {params.malware_id}")
     client = Analyst1Client(asset, asset.auth_state)
@@ -1894,7 +1930,9 @@ def display_evidence_upload_view(outputs: list[UploadEvidenceFileOutput]) -> dic
     view_handler=display_evidence_upload_view,
     summary_type=UploadEvidenceFileSummary,
 )
-def upload_evidence_file(params: UploadEvidenceFileParams, soar: SOARClient, asset: Asset) -> UploadEvidenceFileOutput:
+def upload_evidence_file(
+    params: UploadEvidenceFileParams, soar: SOARClient, asset: Asset
+) -> UploadEvidenceFileOutput:
     """Upload a file from the vault to Analyst1 as evidence."""
     logger.info(f"Uploading evidence file from vault: {params.vault_id}")
 
@@ -1997,7 +2035,9 @@ def display_evidence_status_view(outputs: list[CheckEvidenceStatusOutput]) -> di
     view_handler=display_evidence_status_view,
     summary_type=CheckEvidenceStatusSummaryDatapaths,
 )
-def check_evidence_status(params: CheckEvidenceStatusParams, soar: SOARClient, asset: Asset) -> CheckEvidenceStatusOutput:
+def check_evidence_status(
+    params: CheckEvidenceStatusParams, soar: SOARClient, asset: Asset
+) -> CheckEvidenceStatusOutput:
     """Check the status of an evidence file upload."""
     logger.info(f"Checking evidence status for UUID: {params.uuid}")
 
@@ -2201,7 +2241,9 @@ def display_evidence_list_view(outputs: list[EvidenceItemOutput]) -> dict:
     action_type="investigate",
     view_handler=display_evidence_list_view,
 )
-def get_evidence(params: GetEvidenceParams, soar: SOARClient, asset: Asset) -> list[EvidenceItemOutput]:
+def get_evidence(
+    params: GetEvidenceParams, soar: SOARClient, asset: Asset
+) -> list[EvidenceItemOutput]:
     """Get evidence resources with pagination support."""
     logger.info("Fetching evidence resources")
 
@@ -2285,8 +2327,16 @@ def get_evidence(params: GetEvidenceParams, soar: SOARClient, asset: Asset) -> l
                     )
                 )
             else:
-                soar.set_summary(GetEvidenceSinglePageSummary(page_requested=page, evidence_on_page=len(all_evidence)))
-        elif pages_processed >= max_pages and response and current_page < response.get("totalPages", 1):
+                soar.set_summary(
+                    GetEvidenceSinglePageSummary(
+                        page_requested=page, evidence_on_page=len(all_evidence)
+                    )
+                )
+        elif (
+            pages_processed >= max_pages
+            and response
+            and current_page < response.get("totalPages", 1)
+        ):
             soar.set_summary(
                 GetEvidenceMultiPageLimitedSummary(
                     total_evidence_retrieved=len(all_evidence),
@@ -2586,7 +2636,9 @@ def display_sensor_taskings_view(outputs: list[SensorTaskingsOutput]) -> dict:
     view_handler=display_sensor_taskings_view,
     summary_type=SensorTaskingsSummary,
 )
-def get_sensor_taskings(params: GetSensorTaskingsParams, soar: SOARClient, asset: Asset) -> list[SensorTaskingsOutput]:
+def get_sensor_taskings(
+    params: GetSensorTaskingsParams, soar: SOARClient, asset: Asset
+) -> list[SensorTaskingsOutput]:
     """Get the taskings for a sensor."""
     logger.info(f"Fetching taskings for sensor: {params.sensor_id}")
     client = Analyst1Client(asset, asset.auth_state)
@@ -2635,7 +2687,9 @@ def display_sensor_config_view(outputs: list[SensorConfigOutput]) -> dict:
         records.append(
             {
                 "sensor_id": output.sensor_id,
-                "url": f"{output.base_url}/sensors/{output.sensor_id}" if output.base_url and output.sensor_id else "",
+                "url": f"{output.base_url}/sensors/{output.sensor_id}"
+                if output.base_url and output.sensor_id
+                else "",
                 "file_name": output.file_name or "",
                 "vault_id": output.vault_id or "",
                 "config_text": output.config_text or "",
@@ -2655,7 +2709,9 @@ def display_sensor_config_view(outputs: list[SensorConfigOutput]) -> dict:
     view_handler=display_sensor_config_view,
     summary_type=SensorConfigSummary,
 )
-def get_sensor_config(params: GetSensorConfigParams, soar: SOARClient, asset: Asset) -> list[SensorConfigOutput]:
+def get_sensor_config(
+    params: GetSensorConfigParams, soar: SOARClient, asset: Asset
+) -> list[SensorConfigOutput]:
     """Get a sensor's configuration file and store it in the vault."""
     logger.info(f"Fetching config for sensor: {params.sensor_id}")
     client = Analyst1Client(asset, asset.auth_state)
@@ -2670,7 +2726,9 @@ def get_sensor_config(params: GetSensorConfigParams, soar: SOARClient, asset: As
         return []
 
     file_name = f"sensor{params.sensor_id}Config.txt"
-    vault_id = soar.vault.create_attachment(soar.get_executing_container_id(), config_text, file_name)
+    vault_id = soar.vault.create_attachment(
+        soar.get_executing_container_id(), config_text, file_name
+    )
     soar.set_summary(SensorConfigSummary(vault_id=vault_id, file_name=file_name))
     return [
         SensorConfigOutput(
@@ -2756,14 +2814,18 @@ def display_sensor_diff_view(outputs: list[SensorDiffOutput]) -> dict:
     view_handler=display_sensor_diff_view,
     summary_type=SensorDiffSummary,
 )
-def get_sensor_diff(params: GetSensorDiffParams, soar: SOARClient, asset: Asset) -> list[SensorDiffOutput]:
+def get_sensor_diff(
+    params: GetSensorDiffParams, soar: SOARClient, asset: Asset
+) -> list[SensorDiffOutput]:
     """Get the tasking diff for a sensor config version."""
     logger.info(f"Fetching tasking diff for sensor {params.sensor_id}, version {params.version}")
     client = Analyst1Client(asset, asset.auth_state)
     try:
         result = client.get_sensor_diff(params.sensor_id, params.version)
         if not result or not result.get("id"):
-            logger.info("No tasking diff available (not found, or no finalized config versions for this sensor)")
+            logger.info(
+                "No tasking diff available (not found, or no finalized config versions for this sensor)"
+            )
             return []
         soar.set_summary(
             SensorDiffSummary(

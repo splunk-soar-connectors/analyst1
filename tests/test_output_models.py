@@ -36,7 +36,14 @@ class TestNormalizeLinks:
         ]
 
     def test_list_form_passes_through_unchanged(self):
-        links = [{"rel": "self", "href": "https://analyst1.example.com/api/1_0/indicator/1", "hreflang": None, "media": None}]
+        links = [
+            {
+                "rel": "self",
+                "href": "https://analyst1.example.com/api/1_0/indicator/1",
+                "hreflang": None,
+                "media": None,
+            }
+        ]
 
         output = analyst1_app.IndicatorOutput.model_validate({"links": links})
 
@@ -58,7 +65,9 @@ class TestNormalizeLinks:
 
 
 class TestIndicatorOutputRoundTrip:
-    @pytest.mark.parametrize("fixture_name", ["match_xsoar.json", "match_real_file.json", "match_real_email.json"])
+    @pytest.mark.parametrize(
+        "fixture_name", ["match_xsoar.json", "match_real_file.json", "match_real_email.json"]
+    )
     def test_fixture_validates_without_error(self, fixture_name):
         payload = load_fixture(fixture_name)
 
@@ -73,7 +82,11 @@ class TestIndicatorOutputRoundTrip:
         assert output.activityRange.classification == "U"
         assert output.reportedRange.startDate == "2026-07-08"
         assert output.sources[0].title == "Mock Indicator Feed"
-        assert [tag.name for tag in output.tags] == ["Mock GIR: 1.1.6", "Mock GIR: 1.1.5", "Mock GIR: 1.4.1"]
+        assert [tag.name for tag in output.tags] == [
+            "Mock GIR: 1.1.6",
+            "Mock GIR: 1.1.5",
+            "Mock GIR: 1.4.1",
+        ]
         assert output.externalhitCount == 0
         assert output.expand == "hitStats,hitStatsDetails,sources,enrichmentResults,verifications"
         assert output.indicatorDerivation == "Extracted"

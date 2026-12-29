@@ -50,7 +50,9 @@ def assert_injection_contract(html: str) -> None:
     """Nothing of ours may render before the widget root div."""
     assert "Copyright (c) 2026 Analyst1" not in html, "license header leaked into rendered output"
     stripped = _LEADING_COMMENTS.sub("", html, count=1)
-    assert stripped.startswith("<div"), f"first non-comment content is not the widget div: {stripped[:120]!r}"
+    assert stripped.startswith("<div"), (
+        f"first non-comment content is not the widget div: {stripped[:120]!r}"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -63,7 +65,10 @@ def indicator_outputs():
 
 
 def batch_outputs():
-    return [analyst1_app.BatchCheckResultOutput.model_validate(row) for row in load_fixture("batch_check.json")["results"]]
+    return [
+        analyst1_app.BatchCheckResultOutput.model_validate(row)
+        for row in load_fixture("batch_check.json")["results"]
+    ]
 
 
 def actor_outputs():
@@ -71,19 +76,30 @@ def actor_outputs():
 
 
 def malware_outputs():
-    return [analyst1_app.MalwareResourceOutput.model_validate(load_fixture("malware_resource.json"))]
+    return [
+        analyst1_app.MalwareResourceOutput.model_validate(load_fixture("malware_resource.json"))
+    ]
 
 
 def evidence_upload_outputs():
-    return [analyst1_app.UploadEvidenceFileOutput.model_validate(load_fixture("evidence_upload_response.json"))]
+    return [
+        analyst1_app.UploadEvidenceFileOutput.model_validate(
+            load_fixture("evidence_upload_response.json")
+        )
+    ]
 
 
 def evidence_status_outputs():
-    return [analyst1_app.CheckEvidenceStatusOutput.model_validate(load_fixture("evidence_status.json"))]
+    return [
+        analyst1_app.CheckEvidenceStatusOutput.model_validate(load_fixture("evidence_status.json"))
+    ]
 
 
 def evidence_list_outputs():
-    return [analyst1_app.EvidenceItemOutput.model_validate(row) for row in load_fixture("evidence_pages.json")["pages"][0]]
+    return [
+        analyst1_app.EvidenceItemOutput.model_validate(row)
+        for row in load_fixture("evidence_pages.json")["pages"][0]
+    ]
 
 
 def sensor_outputs():
@@ -113,17 +129,45 @@ def sensor_diff_outputs():
 
 
 VIEWS = {
-    "indicators": (analyst1_app.display_indicators_view, "display_indicators.html", indicator_outputs),
+    "indicators": (
+        analyst1_app.display_indicators_view,
+        "display_indicators.html",
+        indicator_outputs,
+    ),
     "batch": (analyst1_app.display_batch_results_view, "display_batch_results.html", batch_outputs),
     "actor": (analyst1_app.display_actor_view, "display_actor.html", actor_outputs),
     "malware": (analyst1_app.display_malware_view, "display_malware.html", malware_outputs),
-    "evidence_upload": (analyst1_app.display_evidence_upload_view, "display_evidence_upload.html", evidence_upload_outputs),
-    "evidence_status": (analyst1_app.display_evidence_status_view, "display_evidence_status.html", evidence_status_outputs),
-    "evidence_list": (analyst1_app.display_evidence_list_view, "display_evidence_list.html", evidence_list_outputs),
+    "evidence_upload": (
+        analyst1_app.display_evidence_upload_view,
+        "display_evidence_upload.html",
+        evidence_upload_outputs,
+    ),
+    "evidence_status": (
+        analyst1_app.display_evidence_status_view,
+        "display_evidence_status.html",
+        evidence_status_outputs,
+    ),
+    "evidence_list": (
+        analyst1_app.display_evidence_list_view,
+        "display_evidence_list.html",
+        evidence_list_outputs,
+    ),
     "sensors": (analyst1_app.display_sensors_view, "display_sensors.html", sensor_outputs),
-    "sensor_taskings": (analyst1_app.display_sensor_taskings_view, "display_sensor_taskings.html", sensor_taskings_outputs),
-    "sensor_config": (analyst1_app.display_sensor_config_view, "display_sensor_config.html", sensor_config_outputs),
-    "sensor_diff": (analyst1_app.display_sensor_diff_view, "display_sensor_diff.html", sensor_diff_outputs),
+    "sensor_taskings": (
+        analyst1_app.display_sensor_taskings_view,
+        "display_sensor_taskings.html",
+        sensor_taskings_outputs,
+    ),
+    "sensor_config": (
+        analyst1_app.display_sensor_config_view,
+        "display_sensor_config.html",
+        sensor_config_outputs,
+    ),
+    "sensor_diff": (
+        analyst1_app.display_sensor_diff_view,
+        "display_sensor_diff.html",
+        sensor_diff_outputs,
+    ),
 }
 
 
@@ -149,13 +193,18 @@ class TestEscaping:
         payload = copy.deepcopy(load_fixture("match_real_file.json"))
         payload["description"] = {"name": "line one\nline two <script>alert(1)</script>"}
         output = analyst1_app.IndicatorOutput.model_validate(payload)
-        html = render("display_indicators.html", analyst1_app.display_indicators_view.__wrapped__([output]))
+        html = render(
+            "display_indicators.html", analyst1_app.display_indicators_view.__wrapped__([output])
+        )
         assert "<script>alert(1)</script>" not in html
         assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
 
     def test_batch_searched_value_is_escaped(self):
         output = analyst1_app.BatchCheckResultOutput(searchedValue='<img src=x onerror="alert(1)">')
-        html = render("display_batch_results.html", analyst1_app.display_batch_results_view.__wrapped__([output]))
+        html = render(
+            "display_batch_results.html",
+            analyst1_app.display_batch_results_view.__wrapped__([output]),
+        )
         assert "<img src=x" not in html
         assert "&lt;img" in html
 
@@ -179,32 +228,48 @@ class TestEscaping:
 
 class TestViewContent:
     def test_actor_detail_shows_entity(self):
-        html = render("display_actor.html", analyst1_app.display_actor_view.__wrapped__(actor_outputs()))
+        html = render(
+            "display_actor.html", analyst1_app.display_actor_view.__wrapped__(actor_outputs())
+        )
         fixture = load_fixture("actor_resource.json")
         assert fixture["title"]["name"] in html
         assert fixture["country"]["name"] in html
 
     def test_malware_detail_shows_entity(self):
-        html = render("display_malware.html", analyst1_app.display_malware_view.__wrapped__(malware_outputs()))
+        html = render(
+            "display_malware.html", analyst1_app.display_malware_view.__wrapped__(malware_outputs())
+        )
         fixture = load_fixture("malware_resource.json")
         assert fixture["title"]["name"] in html
 
     def test_batch_table_has_row_per_result(self):
         outputs = batch_outputs()
-        html = render("display_batch_results.html", analyst1_app.display_batch_results_view.__wrapped__(outputs))
+        html = render(
+            "display_batch_results.html",
+            analyst1_app.display_batch_results_view.__wrapped__(outputs),
+        )
         for output in outputs:
             assert output.searchedValue in html
 
     def test_evidence_list_shows_count_and_rows(self):
         outputs = evidence_list_outputs()
-        html = render("display_evidence_list.html", analyst1_app.display_evidence_list_view.__wrapped__(outputs))
+        html = render(
+            "display_evidence_list.html",
+            analyst1_app.display_evidence_list_view.__wrapped__(outputs),
+        )
         assert f"{len(outputs)} evidence record" in html
 
     def test_evidence_status_states(self):
         ingested = analyst1_app.CheckEvidenceStatusOutput(message="Evidence ingest complete", id=42)
-        failed = analyst1_app.CheckEvidenceStatusOutput(message="Evidence processing failed (no evidence record available)", id=None)
-        processing = analyst1_app.CheckEvidenceStatusOutput(message="Evidence is being processed", id=None)
-        context = analyst1_app.display_evidence_status_view.__wrapped__([ingested, failed, processing])
+        failed = analyst1_app.CheckEvidenceStatusOutput(
+            message="Evidence processing failed (no evidence record available)", id=None
+        )
+        processing = analyst1_app.CheckEvidenceStatusOutput(
+            message="Evidence is being processed", id=None
+        )
+        context = analyst1_app.display_evidence_status_view.__wrapped__(
+            [ingested, failed, processing]
+        )
         states = [record["state"] for record in context["records"]]
         assert states == ["Ingested", "Failed", "Processing"]
         html = render("display_evidence_status.html", context)
@@ -212,13 +277,18 @@ class TestViewContent:
             assert state in html
 
     def test_sensor_config_shows_text(self):
-        html = render("display_sensor_config.html", analyst1_app.display_sensor_config_view.__wrapped__(sensor_config_outputs()))
+        html = render(
+            "display_sensor_config.html",
+            analyst1_app.display_sensor_config_view.__wrapped__(sensor_config_outputs()),
+        )
         assert "sensor401Config.txt" in html
 
     def test_sensor_diff_indicator_ids_link_to_portal(self):
         context = analyst1_app.display_sensor_diff_view.__wrapped__(sensor_diff_outputs())
         record = context["records"][0]
-        linked = [row for row in record["indicators_added"] + record["indicators_removed"] if row["id"]]
+        linked = [
+            row for row in record["indicators_added"] + record["indicators_removed"] if row["id"]
+        ]
         assert linked, "expected diff fixture to carry indicator rows with ids"
         for row in linked:
             assert row["url"].endswith(f"/indicators/{row['id']}")
@@ -235,7 +305,10 @@ class TestViewContent:
         assert f'href="{linked[0]["url"]}"' in html
 
     def test_sensor_diff_sections(self):
-        html = render("display_sensor_diff.html", analyst1_app.display_sensor_diff_view.__wrapped__(sensor_diff_outputs()))
+        html = render(
+            "display_sensor_diff.html",
+            analyst1_app.display_sensor_diff_view.__wrapped__(sensor_diff_outputs()),
+        )
         fixture = load_fixture("sensor_diff.json")
         if fixture.get("indicatorsAdded"):
             assert "Indicators added" in html
@@ -308,5 +381,8 @@ class TestViewContent:
         assert 'href="https://a1.unit.test/sensors/401"' in html
 
     def test_indicator_view_shows_verdict_badges(self):
-        html = render("display_indicators.html", analyst1_app.display_indicators_view.__wrapped__(indicator_outputs()))
+        html = render(
+            "display_indicators.html",
+            analyst1_app.display_indicators_view.__wrapped__(indicator_outputs()),
+        )
         assert "a1-badge" in html

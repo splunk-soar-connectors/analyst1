@@ -61,14 +61,22 @@ def test_contributors_round_trip_into_manifest():
 
 
 def test_by_id_param_contains():
-    assert _action_meta("get_indicator_by_id")["parameters"]["indicator_id"]["contains"] == ["analyst1 indicator id"]
-    assert _action_meta("get_actor_by_id")["parameters"]["actor_id"]["contains"] == ["analyst1 actor id"]
-    assert _action_meta("get_malware_by_id")["parameters"]["malware_id"]["contains"] == ["analyst1 malware id"]
+    assert _action_meta("get_indicator_by_id")["parameters"]["indicator_id"]["contains"] == [
+        "analyst1 indicator id"
+    ]
+    assert _action_meta("get_actor_by_id")["parameters"]["actor_id"]["contains"] == [
+        "analyst1 actor id"
+    ]
+    assert _action_meta("get_malware_by_id")["parameters"]["malware_id"]["contains"] == [
+        "analyst1 malware id"
+    ]
 
 
 def test_sensor_param_contains():
     for identifier in ("get_sensor_taskings", "get_sensor_config", "get_sensor_diff"):
-        assert _action_meta(identifier)["parameters"]["sensor_id"]["contains"] == ["analyst1 sensor id"]
+        assert _action_meta(identifier)["parameters"]["sensor_id"]["contains"] == [
+            "analyst1 sensor id"
+        ]
 
 
 def test_batch_check_values_param_contains_broad_indicator_types():
@@ -114,14 +122,24 @@ def test_batch_check_output_id_tagged():
 
 
 def test_sensor_output_ids_tagged():
-    assert _datapath_contains(_action_meta("get_sensors"), "action_result.data.*.id") == ["analyst1 sensor id"]
-    assert _datapath_contains(_action_meta("get_sensor_config"), "action_result.data.*.sensor_id") == ["analyst1 sensor id"]
+    assert _datapath_contains(_action_meta("get_sensors"), "action_result.data.*.id") == [
+        "analyst1 sensor id"
+    ]
+    assert _datapath_contains(
+        _action_meta("get_sensor_config"), "action_result.data.*.sensor_id"
+    ) == ["analyst1 sensor id"]
 
     taskings = _action_meta("get_sensor_taskings")
     assert _datapath_contains(taskings, "action_result.data.*.id") == ["analyst1 sensor id"]
-    assert _datapath_contains(taskings, "action_result.data.*.indicators.*.id") == ["analyst1 indicator id"]
+    assert _datapath_contains(taskings, "action_result.data.*.indicators.*.id") == [
+        "analyst1 indicator id"
+    ]
 
     diff = _action_meta("get_sensor_diff")
     assert _datapath_contains(diff, "action_result.data.*.id") == ["analyst1 sensor id"]
-    assert _datapath_contains(diff, "action_result.data.*.indicatorsAdded.*.id") == ["analyst1 indicator id"]
-    assert _datapath_contains(diff, "action_result.data.*.indicatorsRemoved.*.id") == ["analyst1 indicator id"]
+    assert _datapath_contains(diff, "action_result.data.*.indicatorsAdded.*.id") == [
+        "analyst1 indicator id"
+    ]
+    assert _datapath_contains(diff, "action_result.data.*.indicatorsRemoved.*.id") == [
+        "analyst1 indicator id"
+    ]

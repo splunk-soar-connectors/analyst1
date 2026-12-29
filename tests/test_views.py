@@ -92,7 +92,13 @@ class TestViewTemplateRendering:
     def test_wrapper_renders_html_from_action_results(self):
         action_result = ActionResult(True, "")
         action_result.add_data(load_fixture("match_xsoar.json"))
-        context = {"QS": {}, "container": 1, "app": 1, "no_connection": True, "google_maps_key": False}
+        context = {
+            "QS": {},
+            "container": 1,
+            "app": 1,
+            "no_connection": True,
+            "google_maps_key": False,
+        }
 
         html = analyst1_app.display_indicators_view(
             "lookup_domain",

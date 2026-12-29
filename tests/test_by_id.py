@@ -117,7 +117,10 @@ class TestGetMalwareById:
         assert record["stage"]["id"] == 6
         assert record["akas"][0]["name"] == "TEST-MALWARE-AKA"
         assert record["stixObjects"][0]["id"] == "malware--00000000-0000-0000-0000-000000000001"
-        assert record["links"][0] == {"rel": "self", "href": "https://analyst1.example.com/api/1_1/malware/55"}
+        assert record["links"][0] == {
+            "rel": "self",
+            "href": "https://analyst1.example.com/api/1_1/malware/55",
+        }
 
     def test_not_found(self, api, run_action):
         result = run_action("get_malware_by_id", {"malware_id": 99999})

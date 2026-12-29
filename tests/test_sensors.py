@@ -16,7 +16,13 @@
 import json
 
 import app as analyst1_app
-from tests.conftest import ERROR_SENSOR_ID, MISSING_SENSOR_ID, NO_FINALIZED_SENSOR_ID, SENSOR_ID, oauth_asset
+from tests.conftest import (
+    ERROR_SENSOR_ID,
+    MISSING_SENSOR_ID,
+    NO_FINALIZED_SENSOR_ID,
+    SENSOR_ID,
+    oauth_asset,
+)
 
 
 class TestGetSensors:
@@ -31,7 +37,9 @@ class TestGetSensors:
         assert row["name"] == "TEST-SENSOR-EDGE"
         assert row["org"] == {"id": 9, "name": "Test Org"}
         # `_links` is renamed to `links` and normalized to the classic {rel, href} list.
-        assert row["links"] == [{"rel": "details", "href": "https://analyst1.example.com/api/1_1/sensors/401"}]
+        assert row["links"] == [
+            {"rel": "details", "href": "https://analyst1.example.com/api/1_1/sensors/401"}
+        ]
         # A row with null org/logicalLocation validates to None.
         null_row = result["data"][1]
         assert null_row["org"] is None
@@ -57,7 +65,9 @@ class TestGetSensors:
         result = run_action("get_sensors", {})
 
         assert result["status"] is True
-        assert [r["params"]["page"] for r in api.sensors_list_requests] == [str(page) for page in range(1, 11)]
+        assert [r["params"]["page"] for r in api.sensors_list_requests] == [
+            str(page) for page in range(1, 11)
+        ]
         assert len(result["data"]) == 20  # 10 pages x 2 rows
         assert result["summary"] == {"total_sensors": 20, "pages_processed": 10, "total_pages": 12}
 
@@ -89,9 +99,14 @@ class TestGetSensorTaskings:
         assert record["version"] == 4
         assert record["indicators"][0]["value"] == "198.51.100.7"
         # fileHashes arrives as an object keyed by algo; kept as a JSON string.
-        assert json.loads(record["indicators"][1]["fileHashes"])["MD5"] == "00000000000000000000000000000001"
+        assert (
+            json.loads(record["indicators"][1]["fileHashes"])["MD5"]
+            == "00000000000000000000000000000001"
+        )
         assert record["rules"][0]["signature"].startswith("alert tcp")
-        assert record["links"] == [{"rel": "self", "href": "https://analyst1.example.com/api/1_1/sensors/401/taskings"}]
+        assert record["links"] == [
+            {"rel": "self", "href": "https://analyst1.example.com/api/1_1/sensors/401/taskings"}
+        ]
 
         # The client forwards the extended XSOAR-parity timeout.
         (taskings_request,) = api.api_requests("/taskings")
@@ -119,9 +134,16 @@ class TestGetSensorConfig:
         assert record["file_name"] == f"sensor{SENSOR_ID}Config.txt"
         assert record["config_text"] == api.sensor_config_text
         assert record["vault_id"]
-        assert result["summary"] == {"vault_id": record["vault_id"], "file_name": f"sensor{SENSOR_ID}Config.txt"}
+        assert result["summary"] == {
+            "vault_id": record["vault_id"],
+            "file_name": f"sensor{SENSOR_ID}Config.txt",
+        }
 
-        create_spy.assert_called_once_with(soar_client.get_executing_container_id(), api.sensor_config_text, f"sensor{SENSOR_ID}Config.txt")
+        create_spy.assert_called_once_with(
+            soar_client.get_executing_container_id(),
+            api.sensor_config_text,
+            f"sensor{SENSOR_ID}Config.txt",
+        )
         # The local fallback vault is process-global; drop the attachment again.
         soar_client.vault.delete_attachment(vault_id=record["vault_id"])
 
@@ -163,7 +185,9 @@ class TestGetSensorConfig:
 
         assert result["status"] is False
         assert "API error. Status: 401" in result["message"]
-        assert len(api.api_requests("/taskings/config")) == 2  # original call + exactly one retry, no more
+        assert (
+            len(api.api_requests("/taskings/config")) == 2
+        )  # original call + exactly one retry, no more
 
 
 class TestGetSensorDiff:

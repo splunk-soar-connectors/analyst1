@@ -64,7 +64,9 @@ class TestUploadEvidenceFile:
         assert b"disableIndicatorAutoEnrichment" not in body
 
     def test_missing_vault_id_fails_before_any_api_call(self, api, run_action):
-        result = run_action("upload_evidence_file", {**UPLOAD_PARAMS, "vault_id": "no-such-vault-id"})
+        result = run_action(
+            "upload_evidence_file", {**UPLOAD_PARAMS, "vault_id": "no-such-vault-id"}
+        )
 
         assert result["status"] is False
         assert "File not found in vault: no-such-vault-id" in result["message"]
@@ -87,7 +89,10 @@ class TestCheckEvidenceStatus:
         # A 404 body is passed through as the status message, not treated as an error.
         assert result["status"] is True
         assert result["data"] == [{"message": "The requested resource was not found.", "id": None}]
-        assert result["summary"] == {"message": "The requested resource was not found.", "evidence_id": None}
+        assert result["summary"] == {
+            "message": "The requested resource was not found.",
+            "evidence_id": None,
+        }
 
     def test_still_processing_returns_null_id(self, api, run_action):
         # Per the OpenAPI spec, a 200 with a null id means ingest is still processing.
@@ -119,7 +124,9 @@ class TestCheckEvidenceStatus:
         assert result["status"] is True
         assert result["data"] == [{"message": "Evidence upload complete", "id": 777}]
         assert len(api.token_requests) == 2  # initial token + forced refresh
-        assert len(api.api_requests("/evidence/uploadStatus/")) == 2  # original call + exactly one retry
+        assert (
+            len(api.api_requests("/evidence/uploadStatus/")) == 2
+        )  # original call + exactly one retry
 
     def test_failed_ingest_204_reports_processing_failure(self, api, run_action):
         # Per the OpenAPI spec's 204 response description: "An error occurred
@@ -128,8 +135,13 @@ class TestCheckEvidenceStatus:
         result = run_action("check_evidence_status", {"uuid": FAILED_INGEST_UUID})
 
         assert result["status"] is True
-        assert result["data"] == [{"message": "Evidence processing failed (no evidence record available)", "id": None}]
-        assert result["summary"] == {"message": "Evidence processing failed (no evidence record available)", "evidence_id": None}
+        assert result["data"] == [
+            {"message": "Evidence processing failed (no evidence record available)", "id": None}
+        ]
+        assert result["summary"] == {
+            "message": "Evidence processing failed (no evidence record available)",
+            "evidence_id": None,
+        }
 
 
 class TestGetEvidence:
@@ -138,7 +150,12 @@ class TestGetEvidence:
 
         assert result["status"] is True
         assert [item["id"] for item in result["data"]] == [103, 104]
-        assert result["summary"] == {"page_requested": 2, "evidence_on_page": 2, "total_pages": 3, "total_results": 6}
+        assert result["summary"] == {
+            "page_requested": 2,
+            "evidence_on_page": 2,
+            "total_pages": 3,
+            "total_results": 6,
+        }
 
         (list_request,) = api.evidence_list_requests
         assert list_request["params"]["page"] == "2"
@@ -165,7 +182,9 @@ class TestGetEvidence:
         result = run_action("get_evidence", {})
 
         assert result["status"] is True
-        assert [r["params"]["page"] for r in api.evidence_list_requests] == [str(page) for page in range(1, 11)]
+        assert [r["params"]["page"] for r in api.evidence_list_requests] == [
+            str(page) for page in range(1, 11)
+        ]
         assert len(result["data"]) == 20  # 10 pages x 2 rows
         assert result["summary"]["pages_processed"] == 10
         assert result["summary"]["limited_by"] == "max_pages"

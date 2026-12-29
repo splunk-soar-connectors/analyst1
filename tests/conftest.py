@@ -30,7 +30,9 @@ import httpx
 import pytest
 from soar_sdk.asset_state import AssetState
 from soar_sdk.input_spec import ActionParameter, AppConfig, InputSpecification
-from soar_sdk.shims.phantom_common.encryption.encryption_manager_factory import platform_encryption_backend
+from soar_sdk.shims.phantom_common.encryption.encryption_manager_factory import (
+    platform_encryption_backend,
+)
 
 
 TESTS_DIR = Path(__file__).resolve().parent
@@ -56,7 +58,9 @@ ASSET_ID = "1"
 CONTAINER_ID = 1
 
 # Same synthetic values the sanitized real-shaped (1_1) fixtures carry.
-SYNTH_SHA256 = "AAAABBBBCCCCDDDDEEEEFFFF0000111122223333444455556666777788889999"  # pragma: allowlist secret
+SYNTH_SHA256 = (
+    "AAAABBBBCCCCDDDDEEEEFFFF0000111122223333444455556666777788889999"  # pragma: allowlist secret
+)
 SYNTH_EMAIL = "attacker@example.com"
 
 # Values /indicator/match answers with 404 (indicator not found).
@@ -177,8 +181,12 @@ class MockAnalyst1API:
         self.token_calls = 0
         self.api_401_remaining = 0  # the next N /api/ requests get a 401
         self.api_401_always = False  # every /api/ request gets a 401
-        self.evidence_synthetic_total_pages: int | None = None  # advertise N pages of 2 synthetic rows each
-        self.sensors_synthetic_total_pages: int | None = None  # advertise N pages of 2 synthetic rows each
+        self.evidence_synthetic_total_pages: int | None = (
+            None  # advertise N pages of 2 synthetic rows each
+        )
+        self.sensors_synthetic_total_pages: int | None = (
+            None  # advertise N pages of 2 synthetic rows each
+        )
 
     def api_requests(self, path_fragment: str) -> list[dict[str, Any]]:
         """Recorded requests whose path contains the given fragment."""
@@ -190,7 +198,9 @@ class MockAnalyst1API:
 
     @property
     def evidence_list_requests(self) -> list[dict[str, Any]]:
-        return [r for r in self.requests if r["method"] == "GET" and r["path"].endswith("/evidence")]
+        return [
+            r for r in self.requests if r["method"] == "GET" and r["path"].endswith("/evidence")
+        ]
 
     @property
     def sensors_list_requests(self) -> list[dict[str, Any]]:
@@ -205,7 +215,9 @@ class MockAnalyst1API:
             "params": dict(request.url.params),
             "headers": dict(request.headers),
             "content": content,
-            "timeout": request.extensions.get("timeout"),  # per-request httpx timeout, as {connect, read, write, pool}
+            "timeout": request.extensions.get(
+                "timeout"
+            ),  # per-request httpx timeout, as {connect, read, write, pool}
         }
         self.requests.append(record)
 
@@ -222,7 +234,9 @@ class MockAnalyst1API:
         # to "/", which would let an encoded id smuggle extra path segments
         # into route matching. raw_path carries the query string when present.
         encoded_path = request.url.raw_path.decode().split("?")[0]
-        segments = [segment for segment in encoded_path.split("/") if segment]  # e.g. /api/1_0/actor/7
+        segments = [
+            segment for segment in encoded_path.split("/") if segment
+        ]  # e.g. /api/1_0/actor/7
         if len(segments) == 4 and segments[2] in ("indicator", "actor", "malware"):
             return self._handle_by_id(segments[2], segments[3])
         if len(segments) >= 3 and segments[2] == "sensors":
@@ -243,12 +257,19 @@ class MockAnalyst1API:
         if self.token_response_status != 200:
             return httpx.Response(
                 self.token_response_status,
-                json={"error": "invalid_client", "error_description": "Client authentication failed"},
+                json={
+                    "error": "invalid_client",
+                    "error_description": "Client authentication failed",
+                },
             )
         self.token_calls += 1
         return httpx.Response(
             200,
-            json={"access_token": f"unit-token-{self.token_calls}", "token_type": "Bearer", "expires_in": 3600},
+            json={
+                "access_token": f"unit-token-{self.token_calls}",
+                "token_type": "Bearer",
+                "expires_in": 3600,
+            },
         )
 
     def _handle_match(self, params: dict[str, Any]) -> httpx.Response:
@@ -267,14 +288,18 @@ class MockAnalyst1API:
             return httpx.Response(404, json=NOTFOUND_BODY)
         if len(tail) == 3 and tail[:2] == ["taskings", "diff"]:
             if sensor_id == str(NO_FINALIZED_SENSOR_ID):
-                return httpx.Response(500, json={"message": "No finalized versions found for this sensor."})
+                return httpx.Response(
+                    500, json={"message": "No finalized versions found for this sensor."}
+                )
             if sensor_id == str(ERROR_SENSOR_ID):
                 return httpx.Response(500, json={"message": "Internal server error"})
             return httpx.Response(200, json=self.sensor_diff)
         if tail == ["taskings", "config"]:
             if sensor_id == str(ERROR_SENSOR_ID):
                 return httpx.Response(500, json={"message": "Internal server error"})
-            return httpx.Response(200, text=self.sensor_config_text, headers={"Content-Type": "text/plain"})
+            return httpx.Response(
+                200, text=self.sensor_config_text, headers={"Content-Type": "text/plain"}
+            )
         if tail == ["taskings"]:
             if sensor_id == str(ERROR_SENSOR_ID):
                 return httpx.Response(500, json={"message": "Internal server error"})
@@ -285,8 +310,17 @@ class MockAnalyst1API:
         page = int(params.get("page", "1"))
         if self.sensors_synthetic_total_pages is not None:
             total_pages = self.sensors_synthetic_total_pages
-            results = [{"id": page * 10 + 1}, {"id": page * 10 + 2}] if 1 <= page <= total_pages else []
-            return httpx.Response(200, json={"results": results, "totalPages": total_pages, "totalResults": total_pages * 2})
+            results = (
+                [{"id": page * 10 + 1}, {"id": page * 10 + 2}] if 1 <= page <= total_pages else []
+            )
+            return httpx.Response(
+                200,
+                json={
+                    "results": results,
+                    "totalPages": total_pages,
+                    "totalResults": total_pages * 2,
+                },
+            )
         pages = self.sensors_pages["pages"]
         results = pages[page - 1] if 1 <= page <= len(pages) else []
         return httpx.Response(
@@ -323,8 +357,17 @@ class MockAnalyst1API:
         page = int(params.get("page", "1"))
         if self.evidence_synthetic_total_pages is not None:
             total_pages = self.evidence_synthetic_total_pages
-            results = [{"id": page * 10 + 1}, {"id": page * 10 + 2}] if 1 <= page <= total_pages else []
-            return httpx.Response(200, json={"results": results, "totalPages": total_pages, "totalResults": total_pages * 2})
+            results = (
+                [{"id": page * 10 + 1}, {"id": page * 10 + 2}] if 1 <= page <= total_pages else []
+            )
+            return httpx.Response(
+                200,
+                json={
+                    "results": results,
+                    "totalPages": total_pages,
+                    "totalResults": total_pages * 2,
+                },
+            )
         pages = self.evidence_pages["pages"]
         results = pages[page - 1] if 1 <= page <= len(pages) else []
         return httpx.Response(
@@ -377,7 +420,9 @@ def run_action(api: MockAnalyst1API):
     platform encryption backend keyed by asset_id, then ``App.handle()``.
     """
 
-    def _run(identifier: str, params: dict[str, Any] | None = None, asset: dict[str, Any] | None = None) -> dict[str, Any]:
+    def _run(
+        identifier: str, params: dict[str, Any] | None = None, asset: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         sdk_app = analyst1_app.app
         action = sdk_app.actions_manager.get_action(identifier)
         assert action is not None, f"unknown SDK action: {identifier}"
